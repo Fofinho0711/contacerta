@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>ContaCerta — cobranças em dia</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main id="auth-screen" class="auth-screen">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <a class="brand auth-brand" href="#" aria-label="ContaCerta">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>conta<span class="brand-light">certa</span></span>
+        </a>
+        <p class="eyebrow">ACESSO PRIVADO DA EQUIPE</p>
+        <h1 id="auth-title">Entre na sua conta</h1>
+        <p class="auth-description">Informe o e-mail autorizado. Enviaremos um link seguro para entrar, sem precisar criar ou lembrar uma senha.</p>
+        <form id="login-form">
+          <label class="form-field" for="login-email">E-mail da equipe
+            <input id="login-email" type="email" name="email" maxlength="254" autocomplete="email" placeholder="voce@empresa.com" required>
+          </label>
+          <button class="primary-button auth-submit" id="login-button" type="submit">Enviar link seguro</button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+        <p class="auth-footnote">Acesso somente para pessoas convidadas pelo administrador.</p>
+        <a class="auth-export-link" href="export-local-data.html">Exportar cobranças salvas neste navegador</a>
+      </section>
+    </main>
+
+    <div class="app-shell" id="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="ContaCerta, início">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>conta<span class="brand-light">certa</span></span>
+        </a>
+        <div class="workspace-label">ESPAÇO DE TRABALHO</div>
+        <nav aria-label="Navegação principal">
+          <a class="nav-link active" href="#painel"><span class="nav-icon">▦</span> Visão geral</a>
+          <a class="nav-link" href="#clientes"><span class="nav-icon">♙</span> Clientes <span class="nav-count" id="client-count">0</span></a>
+          <a class="nav-link" href="#cobrancas"><span class="nav-icon">▤</span> Cobranças <span class="nav-count" id="nav-count">0</span></a>
+          <a class="nav-link" href="#pagamentos"><span class="nav-icon">✓</span> Histórico</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="tip-card">
+            <span class="tip-icon">✳</span>
+            <strong>Receba sem esquecer</strong>
+            <p>Cadastre seus pagamentos e acompanhe os prazos em um só lugar.</p>
+          </div>
+          <div class="profile">
+            <div class="avatar">CC</div>
+            <div><strong id="profile-name">Meu negócio</strong><small id="profile-email"></small></div>
+          </div>
+        </div>
+      </aside>
+
+      <main id="painel" class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span id="workspace-crumb">Meu negócio</span> <span>/</span> <strong>Visão geral</strong></div>
+          <div class="topbar-actions">
+            <button class="quiet-button" id="notifications-button" type="button" title="Ativar avisos neste navegador">
+              <span aria-hidden="true">♧</span> <span id="notifications-label">Ativar avisos</span>
+            </button>
+            <button class="quiet-button" id="legacy-import-button" type="button">Importar dados</button>
+            <input id="legacy-import-file" class="sr-only" type="file" accept="application/json,.json">
+            <button class="quiet-button" id="team-button" type="button" hidden>Equipe</button>
+            <button class="quiet-button" id="logout-button" type="button">Sair</button>
+            <div class="avatar small-avatar">CC</div>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow" id="today-label">ACOMPANHAMENTO DE RECEBIMENTOS</p>
+            <h1>Visão geral</h1>
+            <p class="subheading">Saiba quem está perto de pagar e não deixe nenhuma cobrança passar.</p>
+          </div>
+          <button class="primary-button" id="new-charge-button" type="button"><span>＋</span> Nova cobrança</button>
+        </section>
+
+        <section class="stats-grid" aria-label="Resumo das cobranças">
+          <article class="stat-card">
+            <div class="stat-heading"><span>Em aberto</span><span class="stat-icon indigo">◷</span></div>
+            <div class="stat-value" id="open-total">R$ 0,00</div>
+            <div class="stat-foot"><span id="open-count">0 cobranças</span> aguardando pagamento</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Vencem em breve</span><span class="stat-icon amber">⌁</span></div>
+            <div class="stat-value" id="soon-total">R$ 0,00</div>
+            <div class="stat-foot"><span class="dot amber-dot"></span><span id="soon-count">0 cobranças</span> nos próximos 3 dias</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Vencem hoje / atrasadas</span><span class="stat-icon rose">!</span></div>
+            <div class="stat-value" id="late-total">R$ 0,00</div>
+            <div class="stat-foot"><span class="dot rose-dot"></span><span id="late-count">0 cobranças</span> precisam de atenção</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-heading"><span>Recebido este mês</span><span class="stat-icon green">✓</span></div>
+            <div class="stat-value" id="paid-total">R$ 0,00</div>
+            <div class="stat-foot"><span id="paid-count">0 pagamentos</span> confirmados</div>
+          </article>
+        </section>
+
+        <section class="reminder-banner" id="reminder-banner" hidden>
+          <div class="reminder-symbol">!</div>
+          <div class="reminder-copy">
+            <strong id="reminder-title">Cobranças para acompanhar</strong>
+            <span id="reminder-description"></span>
+          </div>
+          <button class="banner-link" id="view-reminders" type="button">Ver cobranças <span>→</span></button>
+          <button class="banner-dismiss" id="dismiss-reminder" type="button" aria-label="Dispensar aviso">×</button>
+        </section>
+
+        <section class="charges-panel" id="cobrancas">
+          <div class="panel-heading">
+            <div>
+              <h2>Suas cobranças</h2>
+              <p>Acompanhe os pagamentos dos seus clientes.</p>
+            </div>
+            <div class="table-actions">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="search-input" type="search" placeholder="Buscar cliente ou cobrança..." aria-label="Buscar cliente ou cobrança">
+              </label>
+              <label class="filter-wrap">
+                <span class="sr-only">Filtrar cobranças</span>
+                <select id="status-filter">
+                  <option value="all">Todas</option>
+                  <option value="open">Em aberto</option>
+                  <option value="attention">Precisam de atenção</option>
+                  <option value="soon">Vencem em breve</option>
+                  <option value="late">Vencem hoje / em atraso</option>
+                  <option value="paid">Pagas</option>
+                </select>
+              </label>
+              <label class="date-filter">De <input id="period-from" type="date" aria-label="Vencimento a partir de"></label>
+              <label class="date-filter">Até <input id="period-to" type="date" aria-label="Vencimento até"></label>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>CLIENTE</th>
+                  <th>DESCRIÇÃO</th>
+                  <th>VENCIMENTO</th>
+                  <th>VALOR</th>
+                  <th>STATUS</th>
+                  <th><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody id="charges-list"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state">
+              <div class="empty-illustration" aria-hidden="true"><span>R$</span><i>✓</i></div>
+              <h3 id="empty-title">Tudo pronto para começar</h3>
+              <p id="empty-description">Adicione sua primeira cobrança para acompanhar os pagamentos e receber lembretes.</p>
+              <button class="primary-button compact-button" id="empty-add-button" type="button">＋ Nova cobrança</button>
+            </div>
+          </div>
+          <div class="table-footer"><span id="results-count">Mostrando 0 cobranças</span><span>Dados protegidos e compartilhados com a equipe.</span></div>
+        </section>
+        <section class="charges-panel" id="clientes">
+          <div class="panel-heading">
+            <div><h2>Clientes</h2><p>Gerencie seus contatos e consulte suas cobranças.</p></div>
+            <div class="table-actions">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="client-search" type="search" placeholder="Buscar cliente..." aria-label="Buscar cliente">
+              </label>
+              <button class="primary-button compact-button" id="new-client-button" type="button">＋ Novo cliente</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>CLIENTE</th><th>E-MAIL</th><th>TELEFONE</th><th>COBRANÇAS EM ABERTO</th><th><span class="sr-only">Ações</span></th></tr></thead>
+              <tbody id="clients-list"></tbody>
+            </table>
+            <div class="empty-state" id="clients-empty-state">
+              <div class="empty-illustration" aria-hidden="true"><span>♙</span><i>＋</i></div>
+              <h3 id="clients-empty-title">Nenhum cliente cadastrado</h3>
+              <p id="clients-empty-description">Cadastre um cliente para começar a criar cobranças.</p>
+              <button class="primary-button compact-button" id="empty-new-client-button" type="button">＋ Novo cliente</button>
+            </div>
+          </div>
+          <div class="table-footer"><span id="clients-results-count">0 clientes</span><span>Clientes arquivados permanecem no histórico.</span></div>
+        </section>
+
+        <section class="charges-panel" id="pagamentos">
+          <div class="panel-heading"><div><h2>Histórico de pagamentos</h2><p>Recebimentos e estornos registrados para auditoria.</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>DATA</th><th>CLIENTE</th><th>COBRANÇA</th><th>EVENTO</th><th>VALOR</th></tr></thead>
+              <tbody id="payments-list"></tbody>
+            </table>
+            <div class="empty-state" id="payments-empty-state">
+              <div class="empty-illustration" aria-hidden="true"><span>R$</span><i>✓</i></div>
+              <h3>Nenhum pagamento registrado</h3>
+              <p>Quando uma cobrança for marcada como paga ou reaberta, o evento aparecerá aqui.</p>
+            </div>
+          </div>
+          <div class="table-footer"><span id="payments-results-count">0 eventos</span><span>O histórico não é apagado ao arquivar uma cobrança.</span></div>
+        </section>
+        <footer class="page-footer">ContaCerta <span>·</span> Controle simples, recebimentos em dia.</footer>
+      </main>
+    </div>
+
+    <dialog id="charge-dialog" class="charge-dialog">
+      <form id="charge-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">CADASTRO DE RECEBIMENTO</p><h2 id="dialog-title">Nova cobrança</h2></div>
+          <button class="dialog-close" id="close-dialog" type="button" aria-label="Fechar">×</button>
+        </div>
+        <input id="charge-id" type="hidden">
+        <label class="form-field" for="charge-client">Cliente
+          <select id="charge-client" name="client" required>
+            <option value="">Selecione um cliente</option>
+          </select>
+        </label>
+        <label class="form-field">Descrição
+          <input id="charge-description" name="description" type="text" maxlength="90" placeholder="Ex.: Mensalidade de novembro" required>
+        </label>
+        <div class="form-row">
+          <label class="form-field">Valor (R$)
+            <input id="charge-amount" name="amount" type="number" min="0.01" max="999999999" step="0.01" placeholder="0,00" required>
+          </label>
+          <label class="form-field">Data de vencimento
+            <input id="charge-due-date" name="dueDate" type="date" required>
+          </label>
+        </div>
+        <p class="form-note" id="charge-form-note">Você receberá um aviso neste painel quando o vencimento estiver a até 3 dias.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-dialog" type="button">Cancelar</button>
+          <button class="primary-button" type="submit" id="save-charge-button">Salvar cobrança</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="client-dialog" class="charge-dialog">
+      <form id="client-form">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">CADASTRO DE CLIENTE</p><h2 id="client-dialog-title">Novo cliente</h2></div>
+          <button class="dialog-close" id="close-client-dialog" type="button" aria-label="Fechar">×</button>
+        </div>
+        <input id="client-id" type="hidden">
+        <label class="form-field" for="client-name">Nome completo
+          <input id="client-name" type="text" maxlength="100" autocomplete="name" required>
+        </label>
+        <div class="form-row">
+          <label class="form-field" for="client-email">E-mail <span class="optional">(opcional)</span>
+            <input id="client-email" type="email" maxlength="254" autocomplete="email">
+          </label>
+          <label class="form-field" for="client-phone">Telefone <span class="optional">(opcional)</span>
+            <input id="client-phone" type="tel" maxlength="30" autocomplete="tel">
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-client-dialog" type="button">Cancelar</button>
+          <button class="primary-button" type="submit" id="save-client-button">Salvar cliente</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="team-dialog" class="charge-dialog team-dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">ACESSO AO NEGÓCIO</p><h2>Equipe</h2></div>
+        <button class="dialog-close" id="close-team-dialog" type="button" aria-label="Fechar">×</button>
+      </div>
+      <p class="team-intro">Convide pessoas autorizadas. Depois, adicione o mesmo e-mail em Autenticação → Usuários no painel do Supabase para que possam receber o link de acesso.</p>
+      <form id="invite-form" class="invite-form">
+        <label class="form-field" for="invite-email">E-mail da pessoa
+          <input id="invite-email" type="email" name="email" maxlength="254" autocomplete="email" placeholder="colega@empresa.com" required>
+        </label>
+        <button class="primary-button" id="invite-button" type="submit">Adicionar convite</button>
+      </form>
+      <p class="auth-message" id="invite-message" role="status" aria-live="polite"></p>
+      <div class="invite-list" id="invite-list"></div>
+      <p class="team-footnote">Todos os membros convidados podem ver e gerenciar as cobranças deste negócio.</p>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/secure-app-v2.js"></script>
+  </body>
+</html>
