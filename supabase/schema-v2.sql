@@ -413,12 +413,3 @@ $$;
 
 revoke all on function public.import_legacy_charges(uuid, jsonb) from public, anon;
 grant execute on function public.import_legacy_charges(uuid, jsonb) to authenticated;
-
-insert into public.workspaces (id, name)
-values ('a1111111-1111-4111-8111-111111111111', 'Meu negócio')
-on conflict (id) do nothing;
-
--- Troque pelo e-mail verificado do proprietário antes de executar esta parte.
-insert into public.workspace_invites (workspace_id, email, role)
-values ('a1111111-1111-4111-8111-111111111111', lower('owner@example.com'), 'owner')
-on conflict (workspace_id, email) do update set role = 'owner';

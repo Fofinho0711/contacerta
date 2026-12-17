@@ -1,0 +1,9 @@
+-- Edit the email before running this in the intended Supabase project.
+-- This file is intentionally outside supabase/migrations so it is never auto-applied.
+insert into public.workspaces (id, name)
+values ('a1111111-1111-4111-8111-111111111111', 'Meu negócio')
+on conflict (id) do nothing;
+
+insert into public.workspace_invites (workspace_id, email, role)
+values ('a1111111-1111-4111-8111-111111111111', lower('owner@example.com'), 'owner')
+on conflict (workspace_id, email) do update set role = 'owner';

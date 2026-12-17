@@ -13,10 +13,13 @@ Aplicação web responsiva para clientes, cobranças, pagamentos e lembretes. Os
 1. Crie um projeto Supabase e mantenha a URL e a chave pública do projeto disponíveis. **Nunca** use `service_role` ou outra chave secreta no navegador, em variáveis `VITE_*` ou no Git.
 2. No Supabase, configure o provedor de e-mail e os endereços de redirecionamento de autenticação para incluir a URL local e os domínios finais do site.
 3. Desative o cadastro público de usuários. O aplicativo só envia links para contas existentes e a função SQL também exige um convite e um e-mail confirmado.
-4. Para um banco novo, abra `supabase/schema-v2.sql`, substitua `owner@example.com` pelo e-mail verificado do proprietário e execute o script no SQL Editor do projeto novo.
-5. Crie/convidе a conta do proprietário em **Authentication → Users**, confirme o e-mail e entre no aplicativo. Convide membros pela área **Equipe** e, em seguida, crie as contas deles em **Authentication → Users**.
+4. Conecte o repositório à integração GitHub do Supabase. Para um banco novo e vazio, a migration inicial em `supabase/migrations/` cria o esquema. A integração aplica migrations pendentes quando há push; não conecte nem faça push para um banco com dados sem revisar o plano.
+5. Depois da migration inicial, edite `supabase/bootstrap-owner.sql.example` com o e-mail verificado do proprietário e execute esse arquivo manualmente no SQL Editor. Crie/convidе a mesma conta em **Authentication → Users**, confirme o e-mail e entre no aplicativo.
+6. Convide membros pela área **Equipe** e crie suas contas em **Authentication → Users**.
 
-Para instalações existentes, **não** execute `schema-v2.sql`. Faça backup do banco, teste `supabase/migrations/2026-12-17-expand-clients-and-payment-history.sql` em um projeto de staging e revise o resultado antes de planejar a migração de produção. A migração não foi executada nem validada contra um banco real neste repositório.
+`schema-v2.sql` é uma cópia para instalação manual/local do esquema, sem criar um usuário proprietário. Para bancos que já usam o `schema.sql` antigo, a migração está isolada em `supabase/manual-migrations/upgrade-from-legacy.sql`; faça backup, teste em staging e revise antes de planejar a migração de produção. Não mova esse arquivo para `supabase/migrations/` sem confirmar que o banco tem exatamente o esquema legado.
+
+Como a integração do Supabase aplica migrations após push, não publique uma migration nova sem revisar qual projeto/branch será alterado. Nenhuma migration foi aplicada por esta preparação.
 
 As políticas RLS limitam as leituras e alterações aos membros do mesmo negócio. Exclusões de clientes e cobranças são arquivamentos feitos pelo aplicativo; os dados e o histórico são preservados. Não conceda acesso a outras tabelas sem revisar suas políticas.
 
