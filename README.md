@@ -1,4 +1,4 @@
-# ContaCerta
+# Francisco
 
 Aplicação web responsiva para clientes, cobranças, pagamentos e lembretes. Os dados compartilhados ficam no Supabase; o navegador recebe somente a chave pública `anon`/publishable. A autorização efetiva dos dados é feita pelas políticas RLS no banco.
 

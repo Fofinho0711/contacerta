@@ -190,7 +190,7 @@
     const title = overdue.length ? 'Cobranças precisam de atenção' : 'Pagamentos vencem em breve';
     try {
       new Notification(title, {
-        body: `${count} ${count === 1 ? 'cliente precisa' : 'clientes precisam'} de acompanhamento. Abra o ContaCerta para conferir.`,
+        body: `${count} ${count === 1 ? 'cliente precisa' : 'clientes precisam'} de acompanhamento. Abra o Francisco para conferir.`,
         tag: `contacerta-${today}`,
       });
       localStorage.setItem(ALERT_KEY, today);

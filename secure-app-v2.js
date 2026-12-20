@@ -256,7 +256,7 @@ function sendBrowserReminder(dueSoon, urgent) {
   if (!count) return;
   try {
     new Notification(urgent.length ? 'Cobranças precisam de atenção' : 'Pagamentos vencem em breve', {
-      body: `${count} ${count === 1 ? 'cliente precisa' : 'clientes precisam'} de acompanhamento. Abra o ContaCerta para conferir.`,
+      body: `${count} ${count === 1 ? 'cliente precisa' : 'clientes precisam'} de acompanhamento. Abra o Francisco para conferir.`,
       tag: `contacerta-${workspaceId}-${today}`,
     });
     localStorage.setItem(key, today);
